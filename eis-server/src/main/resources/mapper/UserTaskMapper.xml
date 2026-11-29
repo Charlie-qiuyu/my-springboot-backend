@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.server.mapper.UserTaskMapper">
+
+    <!-- 获取可领取的任务列表 -->
+    <select id="getAvailableTasks" resultType="com.example.pojo.vo.TaskVO">
+        SELECT
+            id,
+            task_name AS taskName,
+            task_description AS taskDescription,
+            task_type AS taskType,
+            points_value AS pointsValue,
+            apply_department AS applyDepartment,
+            0 AS status
+        FROM points_task
+        WHERE is_deleted = 0 AND status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 获取我的任务列表 -->
+    <select id="getMyTasks" resultType="com.example.pojo.vo.UserTaskVO">
+        SELECT
+        id,
+        task_id AS taskId,
+        task_name AS taskName,
+        task_description AS taskDescription,
+        task_type AS taskType,
+        points_value AS pointsValue,
+        status,
+        submit_description AS submitDescription,
+        attachments,
+        reject_reason AS rejectReason,
+        accept_time AS acceptTime,
+        submit_time AS submitTime,
+        complete_time AS completeTime
+        FROM user_task
+        WHERE employee_id = #{employeeId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 更新用户任务 -->
+    <update id="update">
+        UPDATE user_task
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="submitDescription != null">submit_description = #{submitDescription},</if>
+            <if test="attachments != null">attachments = #{attachments},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+            <if test="submitTime != null">submit_time = #{submitTime},</if>
+            <if test="completeTime != null">complete_time = #{completeTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 获取待审核任务列表（管理端） -->
+    <select id="getPendingTasks" resultType="com.example.pojo.vo.UserTaskVO">
+        SELECT
+        ut.id,
+        ut.task_id AS taskId,
+        ut.task_name AS taskName,
+        ut.task_description AS taskDescription,
+        ut.task_type AS taskType,
+        ut.points_value AS pointsValue,
+        ut.status,
+        ut.submit_description AS submitDescription,
+        ut.attachments,
+        ut.reject_reason AS rejectReason,
+        ut.accept_time AS acceptTime,
+        ut.submit_time AS submitTime,
+        e.id AS employeeId,
+        e.real_name AS employeeName,
+        e.username AS employeeUsername,
+        e.department
+        FROM user_task ut
+        LEFT JOIN employee e ON ut.employee_id = e.id
+        WHERE ut.status = 2
+        <if test="keyword != null and keyword != ''">
+            AND (ut.task_name LIKE CONCAT('%', #{keyword}, '%')
+            OR e.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR e.username LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY ut.submit_time ASC
+    </select>
+
+    <!-- 获取用户任务详情 -->
+    <select id="getUserTaskById" resultType="com.example.pojo.vo.UserTaskVO">
+        SELECT
+            ut.*,
+            e.real_name AS employeeName,
+            e.username AS employeeUsername,
+            e.department
+        FROM user_task ut
+                 LEFT JOIN employee e ON ut.employee_id = e.id
+        WHERE ut.id = #{id}
+    </select>
+
+</mapper>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="incentive-common" />
+        <module name="incentive-pojo" />
+      </profile>
+      <profile name="Annotation profile for enterprise-incentive" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$PROJECT_DIR$/../../apache-maven-3.9.4-bin/apache-maven-3.9.4/repo/org/projectlombok/lombok/1.18.30/lombok-1.18.30.jar" />
+        </processorPath>
+        <module name="incentive-server" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel target="17">
+      <module name="enterprise-incentive-common" target="1.8" />
+      <module name="enterprise-incentive-pojo" target="1.8" />
+      <module name="enterprise-incentive-server" target="1.8" />
+      <module name="enterprise-incentive-system" target="1.8" />
+      <module name="sky-common" target="1.8" />
+      <module name="sky-server" target="1.8" />
+      <module name="sky-take-out" target="1.8" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="incentive-common" options="-parameters" />
+      <module name="incentive-pojo" options="-parameters" />
+      <module name="incentive-server" options="-parameters" />
+      <module name="sky-common" options="-parameters" />
+      <module name="sky-server" options="-parameters" />
+    </option>
+  </component>
+</project>

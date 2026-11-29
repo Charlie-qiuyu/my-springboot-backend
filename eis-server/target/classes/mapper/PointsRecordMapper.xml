@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+
+<mapper namespace="com.example.server.mapper.PointsRecordMapper">
+
+    <!-- 分页查询积分流水列表 -->
+    <select id="pageQuery" resultType="com.example.pojo.entity.PointsRecord">
+        SELECT
+        pr.id,
+        pr.employee_id,
+        e.real_name AS realName,
+        pr.type,
+        pr.points,
+        pr.balance_before,
+        pr.balance_after,
+        pr.source_type AS sourceType,
+        pr.source_id,
+        pr.description,
+        pr.operator_id,
+        pr.create_time
+        FROM points_record pr
+        LEFT JOIN employee e ON pr.employee_id = e.id
+        WHERE 1=1
+        <if test="employeeId != null">
+            AND pr.employee_id = #{employeeId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (e.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR pr.employee_id LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="sourceType != null and sourceType != ''">
+            AND pr.source_type = #{sourceType}
+        </if>
+        <if test="type != null">
+            AND pr.type = #{type}
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND DATE(pr.create_time) >= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND DATE(pr.create_time) &lt;= #{endTime}
+        </if>
+        ORDER BY pr.create_time DESC
+    </select>
+
+    <!-- 获取积分来源分布 -->
+    <select id="getPointsSourceDistribution" resultType="java.util.HashMap">
+        SELECT
+            source_type AS sourceType,
+            SUM(points) AS totalPoints
+        FROM points_record
+        WHERE create_time BETWEEN #{startTime} AND #{endTime}
+          AND type = #{type}
+        GROUP BY source_type
+        ORDER BY totalPoints DESC
+    </select>
+
+    <!-- 新增：根据条件查询积分总数 -->
+    <select id="getTotalPointsByCondition" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(points), 0)
+        FROM points_record pr
+        WHERE pr.type = #{type}
+        <if test="queryDTO.employeeId != null">
+            AND pr.employee_id = #{queryDTO.employeeId}
+        </if>
+        <if test="queryDTO.sourceType != null and queryDTO.sourceType != ''">
+            AND pr.source_type = #{queryDTO.sourceType}
+        </if>
+        <if test="queryDTO.startTime != null and queryDTO.startTime != ''">
+            AND DATE(pr.create_time) >= #{queryDTO.startTime}
+        </if>
+        <if test="queryDTO.endTime != null and queryDTO.endTime != ''">
+            AND DATE(pr.create_time) &lt;= #{queryDTO.endTime}
+        </if>
+    </select>
+</mapper>

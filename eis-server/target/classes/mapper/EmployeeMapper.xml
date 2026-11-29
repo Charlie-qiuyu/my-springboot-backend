@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.server.mapper.EmployeeMapper">
+    <!--分页查询-->
+    <select id="list" resultType="com.example.pojo.entity.Employee">
+        select * from employee
+        where is_deleted=0
+            <if test="keyword != null and keyword != ''">
+                AND (real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR username LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="department != null and department != ''">
+                AND department = #{department}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="role != null and role!=''">
+                 AND role = #{role}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND create_time &lt;= #{endTime}
+            </if>
+            ORDER BY create_time DESC
+    </select>
+
+    <!--员工修改-->
+    <update id="update">
+        UPDATE employee
+        <set>
+            <!-- 用户名：非空才更新 -->
+            <if test="username != null and username != ''">
+                username = #{username},
+            </if>
+            <!-- 密码：非空才更新（避免清空密码） -->
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+            <!-- 真实姓名：非空才更新 -->
+            <if test="realName != null and realName != ''">
+                real_name = #{realName},
+            </if>
+            <!-- 手机号：非空才更新 -->
+            <if test="phone != null and phone != ''">
+                phone = #{phone},
+            </if>
+            <!-- 性别：非空才更新 -->
+            <if test="sex != null and sex != ''">
+                sex = #{sex},
+            </if>
+            <!-- 邮箱：非空才更新 -->
+            <if test="email != null and email != ''">
+                email = #{email},
+            </if>
+            <!-- 部门：非空才更新 -->
+            <if test="department != null and department != ''">
+                department = #{department},
+            </if>
+            <!-- 职位：非空才更新 -->
+            <if test="position != null and position != ''">
+                position = #{position},
+            </if>
+            <if test="avatar !=null">
+                avatar = #{avatar},
+            </if>
+            <!-- 角色：非空才更新（匹配 EMPLOYEE/MANAGER/HR/ADMIN） -->
+            <if test="role != null and role != ''">
+                role = #{role},
+            </if>
+            <!-- 状态：非空才更新（1在职/0离职） -->
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <!-- 积分余额：非空才更新 -->
+            <if test="pointsBalance != null">
+                points_balance = #{pointsBalance},
+            </if>
+            <if test="entryDate!=null">
+                entry_date=#{entryDate},
+            </if>
+            <if test="updateTime!=null">
+                update_time=#{updateTime},
+            </if>
+            <if test="createUser!=null">
+                create_user=#{createUser},
+            </if>
+            <if test="updateUser!=null">
+                update_user=#{updateUser},
+            </if>
+            <if test="isDeleted!=null">
+                is_deleted=#{isDeleted}
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="searchEmployee" resultType="com.example.pojo.entity.Employee">
+        select * from employee
+        where is_deleted=0
+        <if test="keyword != null and keyword != ''">
+            AND (real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR id LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </select>
+
+    <!-- 获取部门积分统计 -->
+    <select id="getDepartmentPointsStats" resultType="java.util.HashMap">
+        SELECT
+            department,
+            SUM(points_balance) AS totalPoints,
+            AVG(points_balance) AS averagePoints,
+            COUNT(*) AS employeeCount
+        FROM employee
+        WHERE is_deleted = 0 AND department IS NOT NULL AND department != ''
+        GROUP BY department
+    </select>
+
+    <!-- 获取员工排名 -->
+    <select id="getEmployeeRank" resultType="java.util.HashMap">
+        SELECT
+            e.real_name AS realName,
+            e.department,
+            e.points_balance AS pointsBalance,
+            IFNULL((
+                       SELECT SUM(points)
+                       FROM points_record
+                       WHERE employee_id = e.id
+                         AND type = #{type}
+                         AND create_time BETWEEN #{startTime} AND #{endTime}
+                   ), 0) AS totalEarned
+        FROM employee e
+        WHERE e.status = 1 AND e.is_deleted = 0
+        ORDER BY e.points_balance DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 部门经理：查询本部门员工列表 -->
+    <select id="getDepartmentEmployees" resultType="com.example.pojo.entity.Employee">
+        SELECT * FROM employee
+        WHERE is_deleted = 0
+        AND department = #{department}
+        AND status = 1
+        <if test="pageQueryDTO.keyword != null and pageQueryDTO.keyword != ''">
+            AND (real_name LIKE CONCAT('%', #{pageQueryDTO.keyword}, '%')
+            OR phone LIKE CONCAT('%', #{pageQueryDTO.keyword}, '%')
+            OR username LIKE CONCAT('%', #{pageQueryDTO.keyword}, '%'))
+        </if>
+        ORDER BY points_balance DESC
+    </select>
+</mapper>

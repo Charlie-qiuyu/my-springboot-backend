@@ -1,0 +1,44 @@
+{
+  "groups": [
+    {
+      "name": "jwt",
+      "type": "com.example.common.properties.JwtProperties",
+      "sourceType": "com.example.common.properties.JwtProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "jwt.admin-secret-key",
+      "type": "java.lang.String",
+      "description": "管理端员工生成jwt令牌相关配置",
+      "sourceType": "com.example.common.properties.JwtProperties"
+    },
+    {
+      "name": "jwt.admin-token-name",
+      "type": "java.lang.String",
+      "sourceType": "com.example.common.properties.JwtProperties"
+    },
+    {
+      "name": "jwt.admin-ttl",
+      "type": "java.lang.Long",
+      "sourceType": "com.example.common.properties.JwtProperties"
+    },
+    {
+      "name": "jwt.employee-secret-key",
+      "type": "java.lang.String",
+      "description": "员工端员工生成jwt令牌相关配置",
+      "sourceType": "com.example.common.properties.JwtProperties"
+    },
+    {
+      "name": "jwt.employee-token-name",
+      "type": "java.lang.String",
+      "sourceType": "com.example.common.properties.JwtProperties"
+    },
+    {
+      "name": "jwt.employee-ttl",
+      "type": "java.lang.Long",
+      "sourceType": "com.example.common.properties.JwtProperties"
+    }
+  ],
+  "hints": []
+}

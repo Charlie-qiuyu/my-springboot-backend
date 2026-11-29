@@ -1,0 +1,69 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/enterprise_incentive?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB      # 单个文件最大10MB
+      max-request-size: 10MB   # 整个请求最大10MB
+      file-size-threshold: 2KB # 文件写入磁盘的阈值
+
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+
+  jackson:
+    # 时间格式化
+    date-format: yyyy-MM-dd HH:mm:ss
+    # 时区设置（避免时间偏移）
+    time-zone: GMT+8
+    # 序列化配置
+    serialization:
+      # 忽略空值字段（可选）
+      fail-on-empty-beans: false
+
+
+# MyBatis配置
+mybatis:
+  # mapper xml文件的位置（关键配置！）
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类包路径
+  type-aliases-package: com.example.pojo.entity
+  configuration:
+    # 开启驼峰命名自动转换
+    map-underscore-to-camel-case: true
+    # 开启结果集自动映射
+    auto-mapping-behavior: full
+
+
+# PageHelper分页插件配置
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+
+eis:
+  jwt:
+    #管理端
+    admin-secret-key: eis-adminsecret-2026
+    admin-ttl: 7200000
+    admin-token-name: token
+    #用户端
+    user-secret-key: eis-usersecret-2026
+    user-ttl: 7200000
+    user-token-name: authentication
+
+alioss:
+  endpoint: oss-cn-beijing.aliyuncs.com
+  access-key-id: your-access-key-id
+  access-key-secret: your-access-key-secret
+  bucket-name: enterprise-incentive
+  base-url: https://enterprise-incentive.oss-cn-beijing.aliyuncs.com
